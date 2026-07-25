@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: kokoro-tts
+    runtime: python
+    buildCommand: >-
+      apt-get install -y espeak-ng &&
+      pip install -r requirements.txt &&
+      python warmup.py
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT --workers 1
+    plan: free
+    envVars:
+      - key: DEFAULT_VOICE
+        value: af_heart
+      - key: LANG_CODE
+        value: a
+      - key: MODEL_PATH
+        value: ./kokoro-v1.0.int8.onnx
+      - key: VOICES_PATH
+        value: ./voices-v1.0.bin
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: SUPABASE_BUCKET
+        value: audio
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_KEY
+        sync: false
+      - key: PYTHONUNBUFFERED
+        value: "1"
